@@ -1,0 +1,76 @@
+
+import hashlib
+from pathlib import Path
+
+# Calculate SHA-256 hash of a file
+def calculate_hash(file_path):
+
+    sha256 = hashlib.sha256()
+
+    with open(file_path, "rb") as file:
+        while True:
+            data = file.read(4096)
+
+            if not data:
+                break
+
+            sha256.update(data)
+
+    return sha256.hexdigest()
+
+
+# Save the original hash
+def create_baseline(file_path):
+
+    file_hash = calculate_hash(file_path)
+
+    with open("baseline.sha256", "w") as baseline:
+        baseline.write(file_hash)
+
+    print("\nBaseline created successfully!")
+    print("Original Hash:", file_hash)
+
+
+# Check whether the file has changed
+def check_integrity(file_path):
+
+    baseline_path = Path("baseline.sha256")
+
+    if not baseline_path.exists():
+        print("\nNo baseline found. Create one first.")
+        return
+
+    with open(baseline_path, "r") as baseline:
+        original_hash = baseline.read().strip()
+
+    current_hash = calculate_hash(file_path)
+
+    print("\nOriginal Hash:", original_hash)
+    print("Current Hash: ", current_hash)
+
+    if original_hash == current_hash:
+        print("\nSTATUS: File is unchanged.")
+    else:
+        print("\nWARNING: File has been modified!")
+
+
+# Main program
+file_path = input("Enter file name (example: sample.txt): ")
+
+if not Path(file_path).is_file():
+    print("Error: File not found.")
+
+else:
+    print("\n1. Create baseline")
+    print("2. Check file integrity")
+
+    choice = input("\nEnter your choice: ")
+
+    if choice == "1":
+        create_baseline(file_path)
+
+    elif choice == "2":
+        check_integrity(file_path)
+
+    else:
+        print("Invalid choice.")
